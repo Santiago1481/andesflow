@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AndesFlow · Consola de arquitectura</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>AndesFlow</h1>
+        <p>Plano de control · microservicios en la nube</p>
+      </div>
+    </div>
+    <div class="metrics" id="metrics" aria-live="polite"></div>
+  </header>
+
+  <main class="grid">
+    <section class="panel span-2">
+      <h2><span class="idx">01</span> Servicios y resiliencia</h2>
+      <div class="services" id="services"></div>
+      <p class="hint">Cada tarjeta muestra la salud del servicio (Health Endpoint Monitoring), el estado del circuit breaker y permite inyectar fallos para observar cómo reacciona la arquitectura.</p>
+    </section>
+
+    <section class="panel">
+      <h2><span class="idx">02</span> Catálogo <small id="cacheBadge" class="badge">—</small></h2>
+      <table>
+        <thead><tr><th>Producto</th><th class="num">Precio</th><th class="num">Stock</th></tr></thead>
+        <tbody id="products"></tbody>
+      </table>
+      <p class="hint" id="latency"></p>
+    </section>
+
+    <section class="panel">
+      <h2><span class="idx">03</span> Nuevo pedido</h2>
+      <form id="orderForm" autocomplete="off">
+        <label>Cliente (correo)
+          <input id="customer" type="email" value="santiago@ejemplo.co" required>
+        </label>
+        <label>Producto
+          <select id="productSelect"></select>
+        </label>
+        <label>Cantidad
+          <input id="quantity" type="number" min="1" max="20" value="1" required>
+        </label>
+        <button type="submit" class="primary">Crear pedido</button>
+      </form>
+      <div id="orderResult" class="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="idx">04</span> Pedidos</h2>
+      <table>
+        <thead><tr><th>Pedido</th><th>Estado</th><th class="num">Total</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2><span class="idx">05</span> Bus de eventos</h2>
+      <ul class="feed" id="events"></ul>
+    </section>
+
+    <section class="panel">
+      <h2><span class="idx">06</span> Notificaciones</h2>
+      <ul class="feed" id="notifications"></ul>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
