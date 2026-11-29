@@ -1,0 +1,17 @@
+{
+  "author": "Santiago Chaparro Riaño",
+  "program": "Ingeniería de Software · 8.º semestre",
+  "course": "Arquitectura de Software",
+  "institution": "Tecnológica del Oriente · Institución de Educación Superior",
+  "activity": "Unidad 1 · Actividad 2 — Orquestando Códigos: La Sinfonía de los Sistemas",
+  "date": "28 de noviembre de 2026",
+  "team": [
+    {
+      "name": "Santiago Chaparro Riaño",
+      "role": "Líder del equipo · arquitectura, desarrollo y documentación"
+    }
+  ],
+  "repoUrl": "https://github.com/Santiago1481/andesflow",
+  "videoUrl": "https://youtu.be/ewBKzEyQJto",
+  "deployUrl": ""
+}

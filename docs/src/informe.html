@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe técnico · AndesFlow</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+
+<!-- ===================== PORTADA ===================== -->
+<section class="cover">
+  <div class="hero">
+    <svg class="grid-deco" viewBox="0 0 400 800" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+      <g stroke="#22d3ee" stroke-opacity="0.25" fill="none" stroke-width="1">
+        <path d="M60 80 L200 150 L340 90 L300 260 L150 300 L60 80 M200 150 L300 260 M150 300 L220 430 L330 400 L300 260 M220 430 L120 520 L260 600 L330 400"/>
+      </g>
+      <g fill="#22d3ee"><circle cx="60" cy="80" r="4"/><circle cx="200" cy="150" r="5"/><circle cx="340" cy="90" r="3.5"/><circle cx="300" cy="260" r="5"/><circle cx="150" cy="300" r="4"/><circle cx="220" cy="430" r="5"/></g>
+      <g fill="#a78bfa"><circle cx="330" cy="400" r="4.5"/><circle cx="120" cy="520" r="3.5"/><circle cx="260" cy="600" r="5"/></g>
+    </svg>
+    <div class="kicker">Arquitectura de Software · Informe técnico</div>
+    <h1>AndesFlow</h1>
+    <div class="sub">Arquitectura de microservicios en la nube para una plataforma de comercio electrónico resiliente y escalable</div>
+    <span class="tag">Orquestando Códigos: La Sinfonía de los Sistemas</span>
+  </div>
+  <div class="meta">
+    <table>
+      <tr><td>Autor</td><td>{{TEAM_NAMES}}</td></tr>
+      <tr><td>Programa</td><td>{{PROGRAM}}</td></tr>
+      <tr><td>Curso</td><td>{{COURSE}}</td></tr>
+      <tr><td>Institución</td><td>{{INSTITUTION}}</td></tr>
+      <tr><td>Actividad</td><td>{{ACTIVITY}}</td></tr>
+      <tr><td>Fecha</td><td>{{DATE}}</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== RESUMEN + CONTENIDO ===================== -->
+<h1 class="sec">Resumen</h1>
+<div class="abstract">
+<p>Este informe documenta el diseño y la implementación de <strong>AndesFlow</strong>, una plataforma de pedidos para la empresa ficticia AndesTech Retail S.A.S., cuyo sistema monolítico colapsa en las campañas de alta demanda. Se parte de un análisis de requisitos funcionales y no funcionales con escenarios de calidad medibles, se modela la arquitectura con cuatro diagramas UML (casos de uso, clases, secuencia y despliegue) y se seleccionan y justifican nueve patrones de diseño, entre ellos los propios de la computación en la nube: API Gateway, Circuit Breaker, Retry con Timeout, Cache-Aside, Publish/Subscribe con Dead Letter Queue, Rate Limiting, Health Endpoint Monitoring y Saga.</p>
+<p>La arquitectura se materializó en un prototipo ejecutable de cinco procesos, sin dependencias externas, empaquetado con Docker y listo para desplegarse en la nube. El prototipo cuenta con 15 pruebas automatizadas y mediciones que muestran, por ejemplo, un catálogo servido en 1,9 ms (mediana) gracias al caché frente a cerca de 300 ms sin él, y un circuito abierto que rechaza pedidos en 4 ms en lugar de 239 ms.</p>
+</div>
+
+<h2 style="margin-top:6pt">Contenido</h2>
+<ul class="toc">
+  <li><b>1</b>Introducción y enlaces del entregable</li>
+  <li><b>2</b>Caso de estudio y contexto</li>
+  <li><b>3</b>Análisis de requisitos</li>
+  <li><b>4</b>Arquitectura propuesta</li>
+  <li><b>5</b>Diseño de la arquitectura mediante UML</li>
+  <li><b>6</b>Selección y justificación de patrones de diseño</li>
+  <li><b>7</b>Implementación del prototipo</li>
+  <li><b>8</b>Conclusiones</li>
+  <li><b>9</b>Referencias</li>
+</ul>
+
+<h2>Enlaces del entregable</h2>
+<table class="t">
+  <tr><th style="width:30%">Elemento</th><th>Enlace</th></tr>
+  <tr><td>Repositorio del código fuente</td><td>{{REPO_LINK}}</td></tr>
+  <tr><td>Presentación en video (YouTube, no listado)</td><td>{{VIDEO_LINK}}</td></tr>
+  <tr><td>Prototipo en ejecución (nube)</td><td>{{DEPLOY_LINK}}</td></tr>
+</table>
+
+<!-- ===================== 1. INTRODUCCIÓN ===================== -->
+<h1 class="sec pb"><span class="n">01</span>Introducción</h1>
+<p>La arquitectura de software es el conjunto de decisiones estructurales que determina cómo se organiza un sistema, cómo se comunican sus partes y qué tan bien responde a atributos de calidad como la escalabilidad, la disponibilidad y la mantenibilidad (Bass et al., 2021). Esas decisiones son costosas de revertir; por eso conviene tomarlas con evidencia, documentarlas y validarlas con un prototipo antes de escalar el desarrollo.</p>
+<p>Esta actividad del curso <em>Arquitectura de Software</em> plantea un escenario profesional: una empresa busca mejorar su infraestructura tecnológica y se espera una propuesta arquitectónica fundamentada, estructurada y alineada con los principios de la Unidad 1. El resultado de aprendizaje es explicar los principios básicos de la arquitectura de software y su importancia en la creación de sistemas modulares y escalables. Para demostrarlo, este trabajo recorre el ciclo completo: requisitos, diseño con UML, patrones, prototipo ejecutable y documentación.</p>
+
+<h2><span class="n">1.1</span>Objetivo general</h2>
+<p>Diseñar e implementar una arquitectura de software modular y escalable, orientada a la nube, que resuelva los problemas de disponibilidad y escalado de una plataforma de pedidos, justificando cada decisión con principios de arquitectura y patrones reconocidos.</p>
+<h2><span class="n">1.2</span>Objetivos específicos</h2>
+<ul>
+  <li>Levantar y priorizar requisitos funcionales y no funcionales con escenarios de calidad medibles.</li>
+  <li>Modelar la solución con los diagramas UML de casos de uso, clases, secuencia y despliegue.</li>
+  <li>Seleccionar patrones de diseño pertinentes a entornos cloud y justificar su elección frente a alternativas.</li>
+  <li>Construir un prototipo funcional, probado y desplegable en la nube que evidencie los patrones.</li>
+  <li>Documentar la solución y los resultados de forma técnica y reproducible.</li>
+</ul>
+<h2><span class="n">1.3</span>Metodología y herramientas</h2>
+<p>El trabajo siguió un proceso iterativo en cinco fases: (1) análisis del caso y requisitos, (2) diseño arquitectónico y UML, (3) selección de patrones, (4) implementación con pruebas y (5) documentación y presentación. Las herramientas fueron Git y GitHub para el control de versiones con commits pequeños y coherentes, Node.js 22+ como plataforma de ejecución, el ejecutor de pruebas nativo <code>node:test</code>, Docker para el empaquetado y Render como destino de despliegue. Los diagramas UML se generan con un script propio (<code>docs/diagrams/build-diagrams.js</code>) a partir de las clases reales, de modo que el diseño y el código no se desincronicen.</p>
+<div class="callout"><p><strong>Organización del equipo.</strong>
+{{TEAM_ROWS}}</p></div>
+
+<!-- ===================== 2. CASO ===================== -->
+<h1 class="sec"><span class="n">02</span>Caso de estudio y contexto</h1>
+<p><strong>AndesTech Retail S.A.S.</strong> (empresa ficticia con sede en Bogotá) vende en línea hardware IoT y accesorios tecnológicos: sensores, microcontroladores, gateways y cámaras térmicas. Su tienda funciona sobre un único sistema monolítico con una sola base de datos. Durante la campaña de Black Friday el tráfico se multiplica por más de diez y el sistema se degrada: un fallo en el módulo de inventario bloquea también el catálogo, los pedidos y las notificaciones, y cada despliegue exige una ventana de indisponibilidad.</p>
+<h2><span class="n">2.1</span>Problemas identificados</h2>
+<div class="two">
+  <div class="card"><span class="tag">Disponibilidad</span><b>Un fallo se propaga a todo el sistema</b><p>No hay aislamiento: la lentitud de inventario agota los hilos del monolito y se cae la tienda completa.</p></div>
+  <div class="card"><span class="tag">Escalabilidad</span><b>Se escala todo o nada</b><p>Para soportar la lectura del catálogo hay que replicar también módulos que no lo necesitan.</p></div>
+  <div class="card"><span class="tag">Mantenibilidad</span><b>Acoplamiento alto</b><p>Cambiar notificaciones obliga a recompilar y probar todo; los despliegues son lentos y riesgosos.</p></div>
+  <div class="card"><span class="tag">Operación</span><b>Poca observabilidad</b><p>No se sabe qué componente falla ni se puede probar cómo reacciona el sistema ante fallos.</p></div>
+</div>
+<h2><span class="n">2.2</span>Interesados y expectativas</h2>
+<table class="t">
+  <tr><th style="width:24%">Interesado</th><th>Expectativa principal</th></tr>
+  <tr><td>Cliente final</td><td>Ver el catálogo siempre, comprar sin errores y recibir confirmación.</td></tr>
+  <tr><td>Gerencia comercial</td><td>No perder ventas en campañas; capacidad de crecer sin rediseñar.</td></tr>
+  <tr><td>Equipo de operaciones</td><td>Visibilidad del estado de cada servicio y capacidad de ensayar fallos.</td></tr>
+  <tr><td>Equipo de desarrollo</td><td>Módulos independientes, pruebas automáticas y despliegues frecuentes y seguros.</td></tr>
+</table>
+<h2><span class="n">2.3</span>Alcance, supuestos y restricciones</h2>
+<ul>
+  <li><strong>Alcance:</strong> catálogo, pedidos con reserva de inventario, notificaciones por eventos, operación y monitoreo. Quedan fuera pagos, autenticación de usuarios y logística.</li>
+  <li><strong>Supuestos:</strong> la nube ofrece contenedores y balanceo; el tráfico pico es 10× el normal; el correo saliente es un servicio externo (simulado en el prototipo).</li>
+  <li><strong>Restricciones:</strong> prototipo sin dependencias externas (solo Node.js estándar); datos en memoria (la persistencia gestionada es la evolución natural); ejecución en la nube mediante Docker.</li>
+</ul>
+
+<!-- ===================== 3. REQUISITOS ===================== -->
+<h1 class="sec"><span class="n">03</span>Análisis de requisitos</h1>
+<p>Se combinaron cuatro técnicas: análisis del caso de estudio con sus interesados, historias de usuario, casos de uso para el comportamiento funcional y <em>escenarios de atributos de calidad</em> (estímulo, respuesta y medida) para los requisitos no funcionales (Bass et al., 2021; Sommerville, 2016). La prioridad sigue MoSCoW: <span class="must">Must</span> (imprescindible), <span class="should">Should</span> (importante) y <span class="could">Could</span> (deseable). Cada requisito se traza hasta el componente que lo implementa.</p>
+<h2><span class="n">3.1</span>Requisitos funcionales</h2>
+<table class="t">
+  <tr><th>ID</th><th>Requisito</th><th>Prioridad</th><th>Componente / patrón</th></tr>
+  <tr><td class="id">RF-01</td><td>Como cliente, quiero consultar el catálogo con precio y stock disponible.</td><td class="c must">Must</td><td>Inventory · Cache-Aside</td></tr>
+  <tr><td class="id">RF-02</td><td>Como cliente, quiero crear un pedido con uno o más productos.</td><td class="c must">Must</td><td>Orders · Factory Method</td></tr>
+  <tr><td class="id">RF-03</td><td>El sistema debe reservar el stock de forma idempotente por pedido.</td><td class="c must">Must</td><td>Inventory (reserva por <code>orderId</code>)</td></tr>
+  <tr><td class="id">RF-04</td><td>Si una reserva falla, el pedido se rechaza y se liberan las reservas previas.</td><td class="c must">Must</td><td>Orders · Saga (compensación)</td></tr>
+  <tr><td class="id">RF-05</td><td>Como cliente, quiero consultar mis pedidos y su estado.</td><td class="c should">Should</td><td>Orders · Repository</td></tr>
+  <tr><td class="id">RF-06</td><td>El sistema debe notificar al cliente cuando su pedido se confirma, sin demorar la compra.</td><td class="c should">Should</td><td>Broker · Notifications · Pub/Sub</td></tr>
+  <tr><td class="id">RF-07</td><td>El sistema debe exponer un único punto de entrada para todos los clientes.</td><td class="c must">Must</td><td>API Gateway</td></tr>
+  <tr><td class="id">RF-08</td><td>Como operador, quiero ver la salud y el estado de los breakers de cada servicio.</td><td class="c should">Should</td><td>Health Endpoint Monitoring</td></tr>
+  <tr><td class="id">RF-09</td><td>Como operador, quiero inyectar fallos controlados para ensayar la resiliencia.</td><td class="c could">Could</td><td><code>/_chaos</code> en cada servicio</td></tr>
+  <tr><td class="id">RF-10</td><td>Como operador, quiero revisar los eventos publicados y los mensajes fallidos.</td><td class="c could">Could</td><td>Broker · Dead Letter Queue</td></tr>
+  <tr><td class="id">RF-11</td><td>El sistema debe ofrecer una consola web para operar y demostrar el sistema.</td><td class="c could">Could</td><td>Gateway (archivos estáticos)</td></tr>
+</table>
+
+<h2><span class="n">3.2</span>Requisitos no funcionales como escenarios de calidad</h2>
+<table class="t">
+  <tr><th>ID</th><th>Atributo</th><th>Escenario (estímulo → respuesta)</th><th>Medida y verificación</th></tr>
+  <tr><td class="id">RNF-01</td><td>Disponibilidad</td><td>El servicio de inventario cae en plena campaña → el catálogo sigue disponible y los pedidos fallan rápido con un mensaje claro, sin afectar otros servicios.</td><td>Catálogo con dato previo (STALE); pedido rechazado en &lt; 10 ms con el circuito abierto. Prueba <em>resiliencia</em>.</td></tr>
+  <tr><td class="id">RNF-02</td><td>Rendimiento</td><td>Pico de consultas al catálogo → se atienden desde caché.</td><td>Mediana ≤ 5 ms y p95 ≤ 20 ms en caché (medido: 1,9 ms y 3,8 ms).</td></tr>
+  <tr><td class="id">RNF-03</td><td>Escalabilidad</td><td>La demanda de pedidos crece → se escala solo el servicio afectado.</td><td>Servicios sin estado compartido, desplegables por separado (<code>docker-compose.yml</code>).</td></tr>
+  <tr><td class="id">RNF-04</td><td>Mantenibilidad</td><td>Se modifica un servicio → no se tocan los demás.</td><td>Un servicio = una responsabilidad; 15 pruebas automáticas; cero dependencias de terceros.</td></tr>
+  <tr><td class="id">RNF-05</td><td>Protección</td><td>Un cliente satura el sistema → se limita su tasa sin afectar al resto.</td><td>Ráfaga de 100 y recarga de 20 solicitudes/s por cliente; respuesta 429. Prueba <em>rate limiting</em>.</td></tr>
+  <tr><td class="id">RNF-06</td><td>Observabilidad</td><td>Un pedido falla → se puede rastrear su recorrido entre servicios.</td><td>Logs JSON estructurados y <code>x-request-id</code> propagado de extremo a extremo.</td></tr>
+  <tr><td class="id">RNF-07</td><td>Portabilidad</td><td>Se despliega en otro proveedor cloud → no requiere cambios de código.</td><td>Configuración por variables de entorno (12-factor); imagen Docker única.</td></tr>
+  <tr><td class="id">RNF-08</td><td>Usabilidad</td><td>El operador usa la consola en pantalla pequeña.</td><td>Diseño responsive, contraste alto, foco visible y etiquetas en formularios.</td></tr>
+</table>
+
+<!-- ===================== 4. ARQUITECTURA ===================== -->
+<h1 class="sec"><span class="n">04</span>Arquitectura propuesta</h1>
+<p>Se adopta un <strong>estilo de microservicios con comunicación mixta</strong>: síncrona (HTTP/JSON) para las operaciones que el cliente espera ver terminadas, y asíncrona basada en eventos para los efectos secundarios que no deben bloquear la compra (Newman, 2021; Richardson, 2018). Un <strong>API Gateway</strong> actúa como fachada única y concentra las preocupaciones transversales (límite de tasa, caché, protección ante fallos y salud agregada).</p>
+<h2><span class="n">4.1</span>Principios aplicados (Unidad 1)</h2>
+<div class="two">
+  <div class="card"><span class="tag">Modularidad</span><b>Un servicio, una responsabilidad</b><p>Orders, Inventory, Notifications y Broker tienen límites claros y datos propios.</p></div>
+  <div class="card"><span class="tag">Bajo acoplamiento</span><b>Eventos en lugar de llamadas</b><p>Orders publica <code>order.created</code> sin conocer a sus consumidores.</p></div>
+  <div class="card"><span class="tag">Alta cohesión</span><b>Dominio dentro del servicio</b><p>Las reglas de reserva viven solo en Inventory; las de pedido, solo en Orders.</p></div>
+  <div class="card"><span class="tag">Diseño para el fallo</span><b>Aislar y degradar</b><p>Timeouts, reintentos, breakers y caché obsoleto evitan fallos en cascada (Nygard, 2018).</p></div>
+</div>
+<h2><span class="n">4.2</span>Componentes y responsabilidades</h2>
+<table class="t">
+  <tr><th>Componente</th><th>Puerto</th><th>Responsabilidad</th><th>Patrones que lo componen</th></tr>
+  <tr><td><strong>API Gateway</strong></td><td class="id">8080</td><td>Entrada única, consola web, enrutamiento y salud agregada.</td><td>Gateway, Rate Limiting, Circuit Breaker, Cache-Aside, Health Monitoring</td></tr>
+  <tr><td><strong>Orders</strong></td><td class="id">4001</td><td>Ciclo de vida del pedido y orquestación de la reserva.</td><td>Repository, Factory Method, Saga, Retry/Timeout, Circuit Breaker</td></tr>
+  <tr><td><strong>Inventory</strong></td><td class="id">4002</td><td>Catálogo, stock y reservas idempotentes.</td><td>Idempotencia por <code>orderId</code></td></tr>
+  <tr><td><strong>Broker</strong></td><td class="id">4004</td><td>Distribución de eventos y mensajes fallidos.</td><td>Publish/Subscribe, Retry, Dead Letter Queue</td></tr>
+  <tr><td><strong>Notifications</strong></td><td class="id">4003</td><td>Reacciona a eventos y genera notificaciones.</td><td>Consumidor de eventos (webhook)</td></tr>
+</table>
+<h2><span class="n">4.3</span>Decisiones arquitectónicas</h2>
+<table class="t">
+  <tr><th style="width:5%">#</th><th style="width:30%">Decisión</th><th>Justificación y contrapartida</th></tr>
+  <tr><td class="id">D1</td><td>Microservicios en lugar de monolito modular</td><td>Aísla fallos y permite escalar por servicio. Costo: complejidad operativa y consistencia eventual.</td></tr>
+  <tr><td class="id">D2</td><td>Eventos asíncronos para notificar</td><td>La compra no depende del correo. Costo: entrega al menos una vez; los consumidores deben tolerar duplicados.</td></tr>
+  <tr><td class="id">D3</td><td>Saga por coreografía simple en lugar de transacción distribuida</td><td>Evita bloqueos entre servicios (Garcia-Molina &amp; Salem, 1987). Costo: se programa la compensación.</td></tr>
+  <tr><td class="id">D4</td><td>Caché en el gateway con lectura obsoleta ante error</td><td>Prioriza disponibilidad del catálogo. Costo: datos con hasta 5 s de antigüedad en condiciones normales.</td></tr>
+  <tr><td class="id">D5</td><td>Cero dependencias externas</td><td>Superficie de ataque mínima, arranque inmediato y reproducibilidad. Costo: micro-framework propio para el prototipo.</td></tr>
+  <tr><td class="id">D6</td><td>Un contenedor único para la nube y <em>compose</em> para aislamiento</td><td>Despliegue gratuito y simple en Render; la variante compose demuestra el escalado independiente.</td></tr>
+</table>
+
+<!-- ===================== 5. UML ===================== -->
+<h1 class="sec"><span class="n">05</span>Diseño de la arquitectura mediante UML</h1>
+<p>Los cuatro diagramas se elaboraron con la notación de UML 2.5.1 (Object Management Group, 2017) y se generan con código a partir de la estructura real del proyecto. Cada uno responde a una pregunta distinta: <em>qué hace</em> el sistema (casos de uso), <em>cómo está estructurado</em> (clases), <em>cómo se comporta en el tiempo</em> (secuencia) y <em>dónde se ejecuta</em> (despliegue).</p>
+
+<h2><span class="n">5.1</span>Diagrama de casos de uso</h2>
+<p><strong>Descripción.</strong> Muestra tres actores —cliente, operador y servicio de correo— y los casos de uso del sistema. «Crear pedido» incluye reservar inventario y publicar el evento, y se extiende con la compensación cuando una reserva falla. La notificación se dispara como consecuencia del evento.</p>
+<figure class="fit-h uc"><!--SVG:01-casos-de-uso--><figcaption>Figura 1. Diagrama de casos de uso de AndesFlow.</figcaption></figure>
+<p><strong>Justificación.</strong> Delimita el alcance y verifica que cada requisito funcional (RF-01 a RF-11) tenga un caso de uso. Las relaciones «include» y «extend» exponen decisiones de arquitectura: la reserva es obligatoria y la compensación es un flujo alterno explícito.</p>
+
+<h2 class="pb"><span class="n">5.2</span>Diagrama de clases</h2>
+<p><strong>Descripción.</strong> Presenta las clases principales de los servicios. <code>OrderService</code> coordina un <code>OrderRepository</code> (abstracción con implementación en memoria), un <code>InventoryClient</code> —que compone un <code>CircuitBreaker</code>— y un <code>EventPublisher</code>. <code>ApiGateway</code> compone un <code>CircuitBreaker</code> por servicio, un <code>TTLCache</code> y un <code>RateLimiter</code>. <code>InventoryService</code> administra los <code>Product</code>.</p>
+<figure class="fit-h"><!--SVG:02-clases--><figcaption>Figura 2. Diagrama de clases (clases principales de Orders, Inventory y Gateway).</figcaption></figure>
+<p><strong>Justificación.</strong> Evidencia la modularidad y la inversión de dependencias: el dominio depende de la abstracción <code>OrderRepository</code>, no de la persistencia, por lo que se puede sustituir por una base de datos sin tocar el caso de uso. El <code>CircuitBreaker</code> es una clase reutilizable por composición, no un detalle repetido en cada cliente.</p>
+
+<h2 class="pb"><span class="n">5.3</span>Diagrama de secuencia</h2>
+<p><strong>Descripción.</strong> Modela el caso de uso crítico «Crear pedido». El flujo principal pasa por el límite de tasa del gateway, la reserva en Inventory (con timeout, reintentos y breaker) y la publicación asíncrona del evento, que el broker entrega a Notifications. El flujo alterno muestra qué ocurre si Inventory está caído: tras los reintentos el breaker se abre y los pedidos siguientes se rechazan sin llamar al servicio.</p>
+<figure class="fit-h"><!--SVG:03-secuencia-crear-pedido--><figcaption>Figura 3. Diagrama de secuencia: creación de pedido y escenario alterno de falla.</figcaption></figure>
+<p><strong>Justificación.</strong> Hace visible la diferencia entre comunicación síncrona (reserva) y asíncrona (evento), y valida el escenario RNF-01. Permite razonar sobre la latencia: la notificación ocurre después de responder al cliente.</p>
+
+<h2 class="pb"><span class="n">5.4</span>Diagrama de despliegue</h2>
+<p><strong>Descripción.</strong> El navegador del usuario accede por HTTPS al servicio web en Render. Dentro del contenedor Docker, un orquestador (<code>start-all.js</code>) lanza cinco procesos que se comunican por la red interna; solo el gateway se expone. El repositorio en GitHub dispara el despliegue automático. Como variante, <code>docker-compose.yml</code> ejecuta un contenedor por servicio.</p>
+<figure><!--SVG:04-despliegue--><figcaption>Figura 4. Diagrama de despliegue en la nube.</figcaption></figure>
+<p><strong>Justificación.</strong> Documenta el entorno de ejecución, el punto único de exposición y el camino de entrega continua. Deja explícita la evolución hacia contenedores independientes y una base de datos gestionada cuando el negocio lo requiera.</p>
+
+<!-- ===================== 6. PATRONES ===================== -->
+<h1 class="sec"><span class="n">06</span>Selección y justificación de patrones de diseño</h1>
+<p>Los patrones se eligieron a partir de los riesgos del caso (fallos en cascada, picos de tráfico, acoplamiento) y no por popularidad. El criterio fue: ¿qué atributo de calidad protege?, ¿qué problema concreto del caso resuelve? y ¿cuál es su costo? Las fuentes son el catálogo <em>Cloud Design Patterns</em> (Microsoft, s. f.), Gamma et al. (1994), Nygard (2018), Richardson (2018) y Hohpe y Woolf (2003).</p>
+<h2><span class="n">6.1</span>Patrones seleccionados</h2>
+<table class="t">
+  <tr><th>Patrón</th><th>Problema del caso que resuelve</th><th>Atributo</th><th>Implementación</th></tr>
+  <tr><td><strong>API Gateway</strong></td><td>Clientes acoplados a la topología interna; lógica transversal duplicada.</td><td>Modificabilidad</td><td class="id">gateway/index.js</td></tr>
+  <tr><td><strong>Circuit Breaker</strong></td><td>La lentitud de Inventory tumba toda la tienda.</td><td>Disponibilidad</td><td class="id">shared/circuit-breaker.js</td></tr>
+  <tr><td><strong>Retry + Timeout</strong></td><td>Fallos transitorios de red provocan pedidos perdidos.</td><td>Fiabilidad</td><td class="id">shared/retry.js, client.js</td></tr>
+  <tr><td><strong>Cache-Aside</strong></td><td>El catálogo recibe el mayor tráfico y cambia poco.</td><td>Rendimiento</td><td class="id">shared/cache.js</td></tr>
+  <tr><td><strong>Publish/Subscribe + DLQ</strong></td><td>La notificación no debe bloquear ni romper la compra.</td><td>Bajo acoplamiento</td><td class="id">services/broker/index.js</td></tr>
+  <tr><td><strong>Rate Limiting</strong></td><td>Un cliente o bot satura el sistema en campaña.</td><td>Protección</td><td class="id">shared/rate-limiter.js</td></tr>
+  <tr><td><strong>Health Endpoint Monitoring</strong></td><td>No se sabe qué componente falló.</td><td>Operabilidad</td><td class="id">shared/http.js (/health)</td></tr>
+  <tr><td><strong>Saga (compensación)</strong></td><td>No hay transacción distribuida entre Orders e Inventory.</td><td>Consistencia</td><td class="id">orders/order-service.js</td></tr>
+  <tr><td><strong>Repository · Factory Method</strong></td><td>Dominio atado a la persistencia; validación dispersa.</td><td>Mantenibilidad</td><td class="id">orders/repository.js, Order.create</td></tr>
+</table>
+
+<h2><span class="n">6.2</span>Justificación por patrón</h2>
+<div class="avoid">
+<h3>API Gateway</h3>
+<p>Un único punto de entrada oculta la topología y concentra límite de tasa, caché y salud agregada (Microsoft, s. f.). <em>Contrapartida:</em> es un punto único de fallo y un posible cuello de botella; se mitiga manteniéndolo sin lógica de negocio y escalándolo horizontalmente.</p>
+</div>
+<div class="avoid">
+<h3>Circuit Breaker, Retry y Timeout (resiliencia combinada)</h3>
+<p>Cada llamada a Inventory tiene un <em>timeout</em> de 1 s, hasta dos reintentos con retroceso exponencial y un breaker que se abre tras tres fallos seguidos. En estado abierto rechaza de inmediato; tras 6 s permite una llamada de prueba (semiabierto) y se cierra si esta funciona (Nygard, 2018). Los errores 4xx, que son de negocio, no se reintentan ni cuentan como fallo. <em>Contrapartida:</em> mal calibrados pueden amplificar la carga o rechazar de más; por eso los umbrales son configurables y se verifican con pruebas.</p>
+</div>
+<div class="avoid">
+<h3>Cache-Aside con degradación elegante</h3>
+<p>El gateway consulta primero el caché (TTL de 5 s); si no hay dato, consulta Inventory y lo guarda. Si Inventory falla, sirve el último dato conocido marcado como <code>X-Cache: STALE</code>: se prefiere un catálogo ligeramente desactualizado a un error. <em>Contrapartida:</em> consistencia eventual del stock mostrado; la reserva real siempre se valida en Inventory.</p>
+</div>
+<div class="avoid">
+<h3>Publish/Subscribe con Dead Letter Queue</h3>
+<p>Orders publica <code>order.created</code> y no espera a los consumidores. El broker reintenta la entrega hasta tres veces y, si agota los intentos, registra el mensaje en una cola de mensajes fallidos para su revisión (Hohpe y Woolf, 2003). <em>Contrapartida:</em> entrega al menos una vez y consistencia eventual; el prototipo usa memoria y en producción se reemplazaría por un broker durable.</p>
+</div>
+<div class="avoid">
+<h3>Rate Limiting, Health Endpoint Monitoring y Saga</h3>
+<p>El <strong>token bucket</strong> por cliente permite ráfagas de 100 solicitudes y 20 por segundo sostenidas; el exceso recibe 429. Cada servicio expone <code>/health</code> y el gateway lo agrega en <code>/api/status</code> junto al estado de los breakers. En la <strong>Saga</strong>, si la reserva del segundo producto falla, se liberan las reservas anteriores y el pedido queda rechazado, lo que mantiene la consistencia sin transacciones distribuidas (Garcia-Molina y Salem, 1987; Richardson, 2018).</p>
+</div>
+<div class="avoid">
+<h3>Repository y Factory Method (GoF)</h3>
+<p>El dominio depende de la abstracción <code>OrderRepository</code> y no de cómo se guardan los datos; <code>Order.create</code> centraliza la validación y la creación del agregado (Gamma et al., 1994). Facilitan sustituir la persistencia y probar el dominio de forma aislada.</p>
+</div>
+
+<h2><span class="n">6.3</span>Patrones considerados y descartados</h2>
+<table class="t">
+  <tr><th style="width:24%">Patrón</th><th>Motivo del descarte en esta fase</th></tr>
+  <tr><td>CQRS y Event Sourcing</td><td>Añaden complejidad que el volumen y el dominio actuales no justifican; el caché ya cubre la lectura intensiva.</td></tr>
+  <tr><td>Service Mesh</td><td>Útil con decenas de servicios; con cinco, la lógica en el gateway y las librerías compartidas es suficiente.</td></tr>
+  <tr><td>Database per service con réplicas</td><td>Se mantiene la propiedad de datos por servicio, pero con almacenamiento en memoria; se difiere a PostgreSQL gestionado.</td></tr>
+  <tr><td>Strangler Fig</td><td>Pertinente para migrar el monolito existente; este trabajo propone la arquitectura destino.</td></tr>
+</table>
+
+<!-- ===================== 7. PROTOTIPO ===================== -->
+<h1 class="sec"><span class="n">07</span>Implementación del prototipo</h1>
+<p>El prototipo reproduce la arquitectura diseñada y evidencia cada patrón. Está escrito en JavaScript sobre Node.js, sin dependencias de terceros, con consola web incluida.</p>
+<h2><span class="n">7.1</span>Estructura del repositorio</h2>
+<pre><span class="k">andesflow/</span>
+├── src/
+│   ├── gateway/           <span class="c"># API Gateway + consola web (public/)</span>
+│   ├── services/
+│   │   ├── orders/        <span class="c"># OrderService, Repository, InventoryClient</span>
+│   │   ├── inventory/     <span class="c"># catálogo, stock y reservas idempotentes</span>
+│   │   ├── notifications/ <span class="c"># consumidor de eventos</span>
+│   │   └── broker/        <span class="c"># Pub/Sub + Dead Letter Queue</span>
+│   ├── shared/            <span class="c"># circuit-breaker, retry, cache, rate-limiter, http…</span>
+│   └── start-all.js       <span class="c"># orquestador de procesos para la nube</span>
+├── test/                  <span class="c"># 15 pruebas (patrones + sistema completo)</span>
+├── docs/                  <span class="c"># UML, informe, presentación</span>
+├── Dockerfile · docker-compose.yml · render.yaml</pre>
+<h2><span class="n">7.2</span>Ejecución local y en la nube</h2>
+<pre><span class="c"># Local (requiere Node.js 20 o superior)</span>
+npm start                     <span class="c"># consola en http://localhost:8080</span>
+npm test                      <span class="c"># 15 pruebas automatizadas</span>
+npm run load                  <span class="c"># prueba de carga: caché y rate limiting</span>
+
+<span class="c"># Contenedores (un contenedor por servicio)</span>
+docker compose up --build</pre>
+<p><strong>Nube.</strong> El repositorio incluye un <code>Dockerfile</code> y un blueprint <code>render.yaml</code>: al conectar el repositorio de GitHub a Render, la plataforma construye la imagen, expone el gateway en <code>$PORT</code>, consulta <code>/health</code> como verificación y se redespliega con cada <em>push</em>. Cualquier proveedor que ejecute contenedores (Railway, Fly.io, Cloud Run) funciona sin cambios, porque la configuración se inyecta por variables de entorno.</p>
+
+<h2><span class="n">7.3</span>Pruebas y evidencia</h2>
+<p>Las pruebas verifican el comportamiento de cada patrón y el sistema integrado (se ejecutan con <code>npm test</code>; resultado: 15 de 15 aprobadas). Las mediciones se tomaron en local (Windows 11, Node.js 26) con el sistema completo en ejecución.</p>
+<div class="kpis">
+  <div class="kpi"><b>15/15</b><span>pruebas aprobadas</span></div>
+  <div class="kpi"><b>1,9 ms</b><span>catálogo en caché (p50)</span></div>
+  <div class="kpi"><b>~300 ms</b><span>catálogo sin caché</span></div>
+  <div class="kpi"><b>4 ms</b><span>rechazo con circuito abierto</span></div>
+</div>
+<table class="t">
+  <tr><th>Patrón / requisito</th><th>Prueba o medición</th><th>Resultado</th></tr>
+  <tr><td>Circuit Breaker (RNF-01)</td><td>Tres fallos abren el circuito; la sonda semiabierta lo cierra o lo reabre.</td><td>Aprobada · primer pedido fallido: 239 ms; siguiente (fail-fast): 4,2 ms</td></tr>
+  <tr><td>Cache-Aside (RNF-02)</td><td>MISS → HIT → expiración → lectura obsoleta (STALE).</td><td>Aprobada · HIT p50 1,9 ms, p95 3,8 ms</td></tr>
+  <tr><td>Retry/Timeout</td><td>Reintenta hasta tener éxito; respeta el máximo y <code>shouldRetry</code>.</td><td>Aprobada</td></tr>
+  <tr><td>Rate Limiting (RNF-05)</td><td>400 solicitudes simultáneas contra el gateway.</td><td>101 atendidas y 299 respondidas 429 en 0,54 s</td></tr>
+  <tr><td>Pub/Sub (RF-06)</td><td>Pedido → evento → notificación registrada.</td><td>Aprobada (flujo de extremo a extremo)</td></tr>
+  <tr><td>Saga (RF-04)</td><td>El segundo ítem falla y se libera el stock del primero.</td><td>Aprobada · stock intacto (40)</td></tr>
+  <tr><td>Validación y stock (RF-02/03)</td><td>Pedido inválido → 400; stock insuficiente → 409.</td><td>Aprobada</td></tr>
+  <tr><td>Recuperación</td><td>Tras restablecer Inventory y vencer el reset, el breaker se cierra.</td><td>Pedido confirmado (201)</td></tr>
+</table>
+<h2><span class="n">7.4</span>Escenarios de demostración</h2>
+<ol>
+  <li><strong>Camino feliz:</strong> crear un pedido en la consola; se actualizan stock, pedidos, evento y notificación.</li>
+  <li><strong>Caché:</strong> el catálogo alterna entre <code>CACHE MISS</code> y <code>CACHE HIT</code> según el TTL.</li>
+  <li><strong>Caída de Inventory:</strong> con el botón «Caído», el primer pedido falla tras los reintentos, el breaker pasa a OPEN, los siguientes se rechazan al instante y el catálogo sigue visible como <code>STALE</code>.</li>
+  <li><strong>Recuperación:</strong> al volver a «Normal», el breaker pasa a HALF_OPEN y luego a CLOSED.</li>
+  <li><strong>Carga:</strong> <code>npm run load</code> muestra los 429 del límite de tasa.</li>
+</ol>
+<h2><span class="n">7.5</span>Limitaciones y evolución</h2>
+<ul>
+  <li>Los datos viven en memoria: al reiniciar se pierden. Siguiente paso: PostgreSQL gestionado por servicio, mediante la abstracción <code>OrderRepository</code> ya existente.</li>
+  <li>El broker es en memoria: para producción se sustituiría por un broker durable (por ejemplo, RabbitMQ o un servicio gestionado) con entrega al menos una vez.</li>
+  <li>No hay autenticación ni autorización; se añadirían en el gateway (OAuth 2.0 / JWT) como siguiente incremento.</li>
+  <li>El límite de tasa y el caché son locales a una instancia; al escalar el gateway se moverían a un almacén compartido (por ejemplo, Redis).</li>
+  <li>El despliegue con Docker se validó por configuración; la verificación en el proveedor se realiza al conectar el repositorio.</li>
+</ul>
+
+<!-- ===================== 8. CONCLUSIONES ===================== -->
+<h1 class="sec"><span class="n">08</span>Conclusiones</h1>
+<ul>
+  <li>La arquitectura responde a los problemas del caso: el aislamiento por servicios, el circuit breaker y el caché obsoleto hacen que una caída de Inventory ya no tumbe la tienda, algo que las pruebas y mediciones evidencian.</li>
+  <li>Los principios de la Unidad 1 (modularidad, bajo acoplamiento y alta cohesión) se tradujeron en decisiones concretas y verificables: eventos en vez de llamadas directas, límites de servicio claros y dependencias hacia abstracciones.</li>
+  <li>Cada patrón tiene un costo; justificarlos con el problema que resuelven y documentar su contrapartida —y los patrones descartados— es tan importante como aplicarlos.</li>
+  <li>Modelar con UML y generar los diagramas desde la estructura real del código mantiene el diseño y la implementación alineados, y reduce el riesgo de documentación obsoleta.</li>
+  <li>Un prototipo ejecutable y probado convierte las decisiones arquitectónicas en hipótesis comprobables; el siguiente paso natural es incorporar persistencia durable, un broker durable y autenticación.</li>
+</ul>
+
+<!-- ===================== 9. REFERENCIAS ===================== -->
+<h1 class="sec pb"><span class="n">09</span>Referencias</h1>
+<div class="refs">
+<p>Bass, L., Clements, P., &amp; Kazman, R. (2021). <em>Software architecture in practice</em> (4.ª ed.). Addison-Wesley.</p>
+<p>Garcia-Molina, H., &amp; Salem, K. (1987). Sagas. <em>ACM SIGMOD Record, 16</em>(3), 249–259. https://doi.org/10.1145/38713.38742</p>
+<p>Gamma, E., Helm, R., Johnson, R., &amp; Vlissides, J. (1994). <em>Design patterns: Elements of reusable object-oriented software</em>. Addison-Wesley.</p>
+<p>Hohpe, G., &amp; Woolf, B. (2003). <em>Enterprise integration patterns: Designing, building, and deploying messaging solutions</em>. Addison-Wesley.</p>
+<p>Microsoft. (s. f.). <em>Cloud design patterns</em>. Azure Architecture Center. https://learn.microsoft.com/azure/architecture/patterns/</p>
+<p>Newman, S. (2021). <em>Building microservices: Designing fine-grained systems</em> (2.ª ed.). O’Reilly Media.</p>
+<p>Nygard, M. T. (2018). <em>Release it! Design and deploy production-ready software</em> (2.ª ed.). Pragmatic Bookshelf.</p>
+<p>Object Management Group. (2017). <em>Unified Modeling Language (UML), version 2.5.1</em>. https://www.omg.org/spec/UML/2.5.1</p>
+<p>Richardson, C. (2018). <em>Microservices patterns: With examples in Java</em>. Manning Publications.</p>
+<p>Sommerville, I. (2016). <em>Software engineering</em> (10.ª ed.). Pearson.</p>
+<p>Wiggins, A. (2017). <em>The twelve-factor app</em>. https://12factor.net/</p>
+</div>
+
+<h1 class="sec" style="margin-top:22pt"><span class="n">A</span>Anexo: matriz de trazabilidad</h1>
+<p class="small">Relaciona cada requisito con su caso de uso, el componente que lo implementa y la prueba que lo verifica (carpeta <code>test/</code>).</p>
+<table class="t">
+  <tr><th>Requisito</th><th>Caso de uso</th><th>Componente</th><th>Verificación</th></tr>
+  <tr><td class="id">RF-01</td><td>Consultar catálogo</td><td>Inventory · Gateway (caché)</td><td>Cache-Aside en el gateway</td></tr>
+  <tr><td class="id">RF-02</td><td>Crear pedido</td><td>Orders (<code>Order.create</code>)</td><td>Flujo completo · validación 400</td></tr>
+  <tr><td class="id">RF-03</td><td>Reservar inventario</td><td>Inventory (<code>reserve</code>)</td><td>Flujo completo · stock insuficiente 409</td></tr>
+  <tr><td class="id">RF-04</td><td>Compensar reserva</td><td>Orders (<code>OrderService</code>)</td><td>Compensación Saga</td></tr>
+  <tr><td class="id">RF-05</td><td>Consultar estado de pedido</td><td>Orders (<code>Repository</code>)</td><td>Verificación manual en la consola (lista de pedidos)</td></tr>
+  <tr><td class="id">RF-06</td><td>Recibir notificación</td><td>Broker · Notifications</td><td>Flujo completo (evento → notificación)</td></tr>
+  <tr><td class="id">RF-07</td><td>—</td><td>API Gateway</td><td>Todas las pruebas de sistema pasan por el gateway</td></tr>
+  <tr><td class="id">RF-08</td><td>Monitorear salud</td><td>Gateway (<code>/api/status</code>)</td><td>Resiliencia (estado del breaker en <code>/api/status</code>)</td></tr>
+  <tr><td class="id">RF-09 · RF-10</td><td>Inyectar fallos · revisar eventos</td><td><code>/_chaos</code> · Broker (DLQ)</td><td>Resiliencia (inyección de fallo) · DLQ: verificación manual en la consola</td></tr>
+  <tr><td class="id">RNF-01</td><td>—</td><td>Circuit Breaker · Cache-Aside</td><td>Resiliencia · máquina de estados del breaker</td></tr>
+  <tr><td class="id">RNF-02</td><td>—</td><td>Cache-Aside</td><td>Mediciones: p50 1,9 ms · p95 3,8 ms</td></tr>
+  <tr><td class="id">RNF-05</td><td>—</td><td>Rate Limiter</td><td>Rate limiting (429) · prueba de carga</td></tr>
+</table>
+</body>
+</html>
