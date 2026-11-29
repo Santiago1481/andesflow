@@ -1,0 +1,16 @@
+﻿{
+  "name": "andesflow",
+  "version": "1.0.0",
+  "description": "AndesFlow: prototipo de arquitectura de microservicios con patrones cloud (API Gateway, Circuit Breaker, Cache-Aside, Pub/Sub, Retry, Rate Limiting).",
+  "private": true,
+  "license": "MIT",
+  "author": "Santiago Chaparro Riaño",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/start-all.js",
+    "test": "node --test",
+    "load": "node scripts/load.js",
+    "docs": "node docs/build.js"
+  }
+}
+
