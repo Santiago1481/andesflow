@@ -1,0 +1,11 @@
+# Blueprint de Render (https://render.com): despliegue de la plataforma completa como un único servicio web.
+services:
+  - type: web
+    name: andesflow
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production

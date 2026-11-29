@@ -1,0 +1,30 @@
+# Despliegue con un contenedor por microservicio (aislamiento y escalado independiente).
+# Uso: docker compose up --build   ->   http://localhost:8080
+x-service: &service
+  build: .
+  restart: unless-stopped
+  environment: &env
+    ORDERS_URL: http://orders:4001
+    INVENTORY_URL: http://inventory:4002
+    NOTIFICATIONS_URL: http://notifications:4003
+    NOTIFICATIONS_SELF_URL: http://notifications:4003
+    BROKER_URL: http://broker:4004
+
+services:
+  gateway:
+    <<: *service
+    command: ["node", "src/gateway/index.js"]
+    ports: ["8080:8080"]
+    depends_on: [orders, inventory, notifications, broker]
+  orders:
+    <<: *service
+    command: ["node", "src/services/orders/index.js"]
+  inventory:
+    <<: *service
+    command: ["node", "src/services/inventory/index.js"]
+  notifications:
+    <<: *service
+    command: ["node", "src/services/notifications/index.js"]
+  broker:
+    <<: *service
+    command: ["node", "src/services/broker/index.js"]
